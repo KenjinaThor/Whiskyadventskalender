@@ -2627,20 +2627,29 @@
 
       await saveStateToFirestore();
 
-      const solutionName = getSolutionEntry(day).name || "";
+      // Vor der Auflösung darf ein gespeicherter Tipp keinen Hinweis auf die
+      // richtige Lösung geben - auch kein indirekter über "richtig"/"falsch"
+      // im Toast. Einzige Ausnahme: der eigene Tag, dessen Lösung man ja
+      // selbst erfasst hat.
+      const isOwnDay = idx === getOwnerIndexForDay(day);
       let msg = "Tipp für Tag " + day + " gespeichert.";
       let cls = "toast toast-success";
 
-      if (solutionName) {
-        if (solutionName.trim() === guess.trim()) {
-          msg += " (richtig)";
+      if (appState.revealed || isOwnDay) {
+        const solutionName = getSolutionEntry(day).name || "";
+        if (solutionName) {
+          if (solutionName.trim() === guess.trim()) {
+            msg += " (richtig)";
+          } else {
+            msg += " (falsch).";
+            cls = "toast toast-info";
+          }
         } else {
-          msg += " (falsch – Lösung wird nur in der Auswertung angezeigt).";
+          msg += " (keine Lösung hinterlegt).";
           cls = "toast toast-info";
         }
       } else {
-        msg += " (keine Lösung hinterlegt, Auswertung später möglich).";
-        cls = "toast toast-info";
+        msg += " Die Lösung wird erst in der Auswertung angezeigt.";
       }
 
       guessToast.textContent = msg;
